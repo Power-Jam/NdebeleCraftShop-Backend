@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "NdebeleCraftShop API",
-    "description": "De huidige product-endpoints van NdebeleCraftShop. Start de API vanuit de projectmap met python -m uvicorn app.main:app --reload. Pas baseUrl aan als je een andere host of poort gebruikt.",
+    "description": "Product-endpoints onder /api. Start de API vanuit de projectmap met python -m uvicorn app.main:app --reload. Pas baseUrl aan als je een andere host of poort gebruikt. De voorbeelddata staat tijdelijk in het geheugen en wordt bij een herstart opnieuw geladen.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -18,6 +18,11 @@
     {
       "key": "search",
       "value": "mand",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "1",
       "type": "string"
     }
   ],
@@ -36,9 +41,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/products/",
+              "raw": "{{baseUrl}}/api/products/",
               "host": ["{{baseUrl}}"],
-              "path": ["products", ""]
+              "path": ["api", "products", ""]
             },
             "description": "Haalt alle producten op als ProductResponseDTO-objecten."
           }
@@ -54,9 +59,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/products/category/{{category}}",
+              "raw": "{{baseUrl}}/api/products/category/{{category}}",
               "host": ["{{baseUrl}}"],
-              "path": ["products", "category", "{{category}}"]
+              "path": ["api", "products", "category", "{{category}}"]
             },
             "description": "Filtert op categorie zonder onderscheid in hoofdletters. Stel de collection variable category in op de gewenste categorie. Geen resultaten geeft een lege lijst."
           }
@@ -72,9 +77,9 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/products/search?q={{search}}",
+              "raw": "{{baseUrl}}/api/products/search?q={{search}}",
               "host": ["{{baseUrl}}"],
-              "path": ["products", "search"],
+              "path": ["api", "products", "search"],
               "query": [
                 {
                   "key": "q",
@@ -84,6 +89,68 @@
               ]
             },
             "description": "Zoekt op een deel van de productnaam zonder onderscheid in hoofdletters. Stel de collection variable search in op de gewenste zoekterm."
+          }
+        },
+        {
+          "name": "Product by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            },
+            "description": "Haalt een product op met de collection variable productId. Een onbekend ID geeft HTTP 404."
+          }
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bijgewerkte Ndebele mand\",\n  \"price\": \"59.99\",\n  \"image\": \"mand.jpg\",\n  \"stock\": 8,\n  \"category\": \"manden\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            },
+            "description": "Vervangt alle wijzigbare velden van het bestaande product. Stuur name, price, image, stock en category mee. Het ID komt uit de URL. Geeft de bijgewerkte ProductResponseDTO terug; een onbekend ID geeft HTTP 404."
+          }
+        },
+        {
+          "name": "Delete product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            },
+            "description": "Verwijdert het product met productId. Geeft HTTP 204 zonder responsebody. Het product is daarna niet meer beschikbaar; een onbekend ID geeft HTTP 404."
           }
         }
       ]
