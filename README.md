@@ -30,12 +30,15 @@ Bij `PUT` zijn alle wijzigbare velden verplicht:
   "price": "59.99",
   "image": "mand.jpg",
   "stock": 8,
+  "reorderThreshold": 3,
   "category": "manden"
 }
 ```
 
 Een onbekend product-ID geeft `404`. Ongeldige invoer geeft `422`.
-Prijs en voorraad mogen niet negatief zijn. Het product-ID komt uit de URL.
+Prijs, voorraad en `reorderThreshold` mogen niet negatief zijn.
+`reorderThreshold` is een verplicht geheel getal, ook in de productresponses.
+Het product-ID komt uit de URL.
 
 De repository bewaart voorlopig voorbeelddata in het geheugen van één
 serverproces. Wijzigingen blijven zichtbaar tussen requests en worden bij
