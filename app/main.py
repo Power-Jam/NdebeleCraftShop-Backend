@@ -6,7 +6,7 @@ from app.controller import (
     OrderController,
 )
 
-app = FastAPI()
+app = FastAPI(docs_url=None)
 
 app.include_router(UserController.router)
 app.include_router(ProductController.router)

@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "NdebeleCraftShop API",
+    "description": "De huidige product-endpoints van NdebeleCraftShop. Start de API vanuit de projectmap met python -m uvicorn app.main:app --reload. Pas baseUrl aan als je een andere host of poort gebruikt.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "category",
+      "value": "manden",
+      "type": "string"
+    },
+    {
+      "key": "search",
+      "value": "mand",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "All products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""]
+            },
+            "description": "Haalt alle producten op als ProductResponseDTO-objecten."
+          }
+        },
+        {
+          "name": "Products by category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/category/{{category}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "category", "{{category}}"]
+            },
+            "description": "Filtert op categorie zonder onderscheid in hoofdletters. Stel de collection variable category in op de gewenste categorie. Geen resultaten geeft een lege lijst."
+          }
+        },
+        {
+          "name": "Search products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q={{search}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{search}}",
+                  "description": "Zoekterm voor de productnaam; mag niet leeg zijn."
+                }
+              ]
+            },
+            "description": "Zoekt op een deel van de productnaam zonder onderscheid in hoofdletters. Stel de collection variable search in op de gewenste zoekterm."
+          }
+        }
+      ]
+    }
+  ]
+}
