@@ -49,6 +49,7 @@ class ProductService:
             price=update.price,
             image=update.image,
             stock=update.stock,
+            reorderThreshold=update.reorderThreshold,
             category=update.category,
         )
         updated_product = self._repository.update_product(product)

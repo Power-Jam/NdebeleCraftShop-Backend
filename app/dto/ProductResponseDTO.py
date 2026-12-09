@@ -11,4 +11,5 @@ class ProductResponseDTO(BaseModel):
     price: Decimal
     image: str
     stock: int
+    reorderThreshold: int
     category: str

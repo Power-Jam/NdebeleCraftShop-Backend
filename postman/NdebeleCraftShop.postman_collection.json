@@ -125,7 +125,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Bijgewerkte Ndebele mand\",\n  \"price\": \"59.99\",\n  \"image\": \"mand.jpg\",\n  \"stock\": 8,\n  \"category\": \"manden\"\n}",
+              "raw": "{\n  \"name\": \"Bijgewerkte Ndebele mand\",\n  \"price\": \"59.99\",\n  \"image\": \"mand.jpg\",\n  \"stock\": 8,\n  \"reorderThreshold\": 3,\n  \"category\": \"manden\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -137,7 +137,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "products", "{{productId}}"]
             },
-            "description": "Vervangt alle wijzigbare velden van het bestaande product. Stuur name, price, image, stock en category mee. Het ID komt uit de URL. Geeft de bijgewerkte ProductResponseDTO terug; een onbekend ID geeft HTTP 404."
+            "description": "Vervangt alle wijzigbare velden van het bestaande product. Stuur name, price, image, stock, reorderThreshold en category mee. Het ID komt uit de URL. reorderThreshold is een niet-negatief geheel getal. Geeft de bijgewerkte ProductResponseDTO terug; een onbekend ID geeft HTTP 404."
           }
         },
         {

@@ -10,4 +10,5 @@ class ProductUpdateDTO(BaseModel):
     price: Decimal = Field(ge=0)
     image: str
     stock: int = Field(ge=0)
+    reorderThreshold: int = Field(ge=0)
     category: str = Field(min_length=1)

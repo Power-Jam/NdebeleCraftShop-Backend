@@ -77,6 +77,7 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
             "price": "12.34",
             "image": "armband.jpg",
             "stock": 0,
+            "reorderThreshold": 2,
             "category": "sieraden",
         }
         body.update(changes)
@@ -105,6 +106,7 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
                 "price": "49.99",
                 "image": "mand.jpg",
                 "stock": 10,
+                "reorderThreshold": 3,
                 "category": "manden",
             },
         )
@@ -165,11 +167,17 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
         await self.assert_product_ids("/api/products/", [1, 2, 3])
 
     async def test_invalid_updates_do_not_change_stored_product(self) -> None:
+        missing_threshold = self.update_body()
+        del missing_threshold["reorderThreshold"]
         invalid_updates = [
             self.update_body(price="-0.01"),
             self.update_body(price="not-a-price"),
             self.update_body(stock=-1),
             self.update_body(stock=1.5),
+            self.update_body(reorderThreshold=-1),
+            self.update_body(reorderThreshold=1.5),
+            self.update_body(reorderThreshold="not-an-integer"),
+            missing_threshold,
             self.update_body(name="   "),
             self.update_body(category=""),
             self.update_body(id=2),
@@ -183,6 +191,7 @@ class ProductAPITests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["name"], "Ndebele mand")
         self.assertEqual(json.loads(body)["stock"], 10)
+        self.assertEqual(json.loads(body)["reorderThreshold"], 3)
 
     async def test_invalid_ids_and_search_are_validated(self) -> None:
         for method in ("GET", "PUT", "DELETE"):

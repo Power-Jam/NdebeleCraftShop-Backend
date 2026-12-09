@@ -16,6 +16,7 @@ class ProductRepository:
                 price=Decimal("49.99"),
                 image="mand.jpg",
                 stock=10,
+                reorderThreshold=3,
                 category="manden",
             ),
             2: Product(
@@ -24,6 +25,7 @@ class ProductRepository:
                 price=Decimal("29.99"),
                 image="ketting.jpg",
                 stock=5,
+                reorderThreshold=2,
                 category="sieraden",
             ),
             3: Product(
@@ -32,6 +34,7 @@ class ProductRepository:
                 price=Decimal("79.99"),
                 image="grote-mand.jpg",
                 stock=3,
+                reorderThreshold=1,
                 category="manden",
             ),
         }
