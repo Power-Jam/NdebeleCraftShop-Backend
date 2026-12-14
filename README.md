@@ -1,5 +1,14 @@
 # NdebeleCraftShop-Backend
 
+Deze backend verbindt de webshopwebsite, de inventorywebsite en een standalone
+IoT-apparaat met ESP32 dat webshop- en inventoryfuncties combineert. De clients
+gebruiken dezelfde REST API en SQLite-database voor gedeelde product-, voorraad-
+en ordergegevens. Het ESP32-apparaat kan de API gebruiken zonder dat de websites
+geopend zijn; voor gedeelde gegevens is verbinding met de backend nodig.
+
+Zie [de documentatie](docs/README.md) voor het projectoverzicht en
+[alle endpoints](docs/endpoints.md) voor authenticatie, requests en responses.
+
 Alle gegevens staan in **database/database.db**: `users`, `products`, `orders`,
 `order_items` en `ceremonial_orders`. De database start leeg. Er worden geen voorbeeldproducten
 of adminaccounts aangemaakt. Het lokale databasebestand wordt niet gecommit.
