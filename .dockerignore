@@ -1,0 +1,15 @@
+# Only application code and runtime requirements enter the build context.
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+!scripts/
+!scripts/**
+
+# Exclude local secrets, databases and Python caches, including nested copies.
+**/.env
+**/.env.*
+**/*.db*
+**/__pycache__/
+**/*.py[cod]

@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "NdebeleCraftShop API",
-    "description": "Product-endpoints onder /api. Start de API vanuit de projectmap met python -m uvicorn app.main:app --reload. Pas baseUrl aan als je een andere host of poort gebruikt. De voorbeelddata staat tijdelijk in het geheugen en wordt bij een herstart opnieuw geladen.",
+    "description": "Alle gegevens staan in database/database.db. De database start leeg. Vul je eigen admin-, product- en klantgegevens in de collection variables in en voer de requests van boven naar beneden uit.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,25 +11,265 @@
       "type": "string"
     },
     {
-      "key": "category",
-      "value": "manden",
+      "key": "adminEmail",
+      "value": "",
       "type": "string"
     },
     {
-      "key": "search",
-      "value": "mand",
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productPrice",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productStock",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "reorderThreshold",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "category",
+      "value": "",
       "type": "string"
     },
     {
       "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "search",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "province",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderStatus",
+      "value": "completed",
+      "type": "string"
+    },
+    {
+      "key": "addressLine1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "addressLine2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "suburb",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "city",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "postalCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productMaker",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productDescription",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "isCeremonialItem",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "isMadeToOrder",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "isActive",
+      "value": "true",
+      "type": "string"
+    },
+    {
+      "key": "productUnitCost",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "ceremonialProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ceremonialOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ceremonialReason",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ceremonialQuantity",
       "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "ceremonialStatus",
+      "value": "contacted",
       "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Products",
+      "name": "API",
       "item": [
+        {
+          "name": "Login / current admin",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Controleert de Basic Auth-gegevens en geeft id, name en email terug. Vul adminEmail en adminPassword alleen lokaal in Postman in. Dit maakt geen cookie of token aan; Basic Auth is vereist bij elke beveiligde request."
+          }
+        },
+        {
+          "name": "Create product",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{productName}}\",\n  \"price\": \"{{productPrice}}\",\n  \"stock\": \"{{productStock}}\",\n  \"reorderThreshold\": \"{{reorderThreshold}}\",\n  \"category\": \"{{category}}\",\n  \"maker\": \"{{productMaker}}\",\n  \"description\": \"{{productDescription}}\",\n  \"isCeremonialItem\": {{isCeremonialItem}},\n  \"isMadeToOrder\": {{isMadeToOrder}},\n  \"isActive\": {{isActive}},\n  \"unitCost\": \"{{productUnitCost}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                ""
+              ]
+            },
+            "description": "stock is altijd verplicht. Bij isMadeToOrder true stuur je bijvoorbeeld stock 0; de voorraadwaarde wordt genegeerd en als 0 teruggegeven."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const product = pm.response.json();",
+                  "  pm.collectionVariables.set('productId', String(product.id));",
+                  "  pm.collectionVariables.set('search', product.name);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "All products",
           "request": {
@@ -42,10 +282,37 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/products/",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", ""]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                ""
+              ]
             },
-            "description": "Haalt alle producten op als ProductResponseDTO-objecten."
+            "description": "Haalt alle producten op als ProductResponse-objecten."
+          }
+        },
+        {
+          "name": "All categories",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "categories"
+              ]
+            },
+            "description": "Unieke categorieen van actieve producten, alfabetisch gesorteerd. Openbaar."
           }
         },
         {
@@ -60,8 +327,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/products/category/{{category}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "category", "{{category}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "category",
+                "{{category}}"
+              ]
             },
             "description": "Filtert op categorie zonder onderscheid in hoofdletters. Stel de collection variable category in op de gewenste categorie. Geen resultaten geeft een lege lijst."
           }
@@ -78,8 +352,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/products/search?q={{search}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "search"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "search"
+              ],
               "query": [
                 {
                   "key": "q",
@@ -103,8 +383,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "{{productId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
             },
             "description": "Haalt een product op met de collection variable productId. Een onbekend ID geeft HTTP 404."
           }
@@ -112,6 +398,21 @@
         {
           "name": "Update product",
           "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [
               {
@@ -125,7 +426,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Bijgewerkte Ndebele mand\",\n  \"price\": \"59.99\",\n  \"image\": \"mand.jpg\",\n  \"stock\": 8,\n  \"reorderThreshold\": 3,\n  \"category\": \"manden\"\n}",
+              "raw": "{\n  \"name\": \"{{productName}}\",\n  \"price\": \"{{productPrice}}\",\n  \"stock\": \"{{productStock}}\",\n  \"reorderThreshold\": \"{{reorderThreshold}}\",\n  \"category\": \"{{category}}\",\n  \"maker\": \"{{productMaker}}\",\n  \"description\": \"{{productDescription}}\",\n  \"isCeremonialItem\": {{isCeremonialItem}},\n  \"isMadeToOrder\": {{isMadeToOrder}},\n  \"isActive\": {{isActive}},\n  \"unitCost\": \"{{productUnitCost}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -134,23 +435,685 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "{{productId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
             },
-            "description": "Vervangt alle wijzigbare velden van het bestaande product. Stuur name, price, image, stock, reorderThreshold en category mee. Het ID komt uit de URL. reorderThreshold is een niet-negatief geheel getal. Geeft de bijgewerkte ProductResponseDTO terug; een onbekend ID geeft HTTP 404."
+            "description": "stock is altijd verplicht. Bij isMadeToOrder true stuur je bijvoorbeeld stock 0; de voorraadwaarde wordt genegeerd en als 0 teruggegeven."
+          }
+        },
+        {
+          "name": "Create order",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                ""
+              ]
+            },
+            "description": "Bestel zonder account met een Zuid-Afrikaans afleveradres. De server zet created_at in UTC en status op pending. Postcode moet een string van vier cijfers zijn (bijvoorbeeld 0083). AddressLine2 en suburb zijn optioneel. Provincie moet een van de negen officiele provincienamen zijn.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{customerName}}\",\n  \"email\": \"{{customerEmail}}\",\n  \"address_line1\": \"{{addressLine1}}\",\n  \"address_line2\": \"{{addressLine2}}\",\n  \"suburb\": \"{{suburb}}\",\n  \"city\": \"{{city}}\",\n  \"province\": \"{{province}}\",\n  \"postal_code\": \"{{postalCode}}\",\n  \"country\": \"ZA\",\n  \"products\": [\n    {\n      \"product_id\": {{productId}},\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('orderId', String(pm.response.json().id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "All orders",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                ""
+              ]
+            },
+            "description": "Admin: alle bestellingen met klantgegevens en orderregels."
+          }
+        },
+        {
+          "name": "Orders by status",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/?status=pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            },
+            "description": "Admin: filter op pending, completed, returned of cancelled."
+          }
+        },
+        {
+          "name": "Order by ID",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "Admin: haal de bestelling op waarvan orderId door Create order is ingesteld."
+          }
+        },
+        {
+          "name": "Update order status",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "Admin: pending -> completed of cancelled; completed -> returned. Dezelfde status herhalen is veilig. Cancelled en returned herstellen de voorraad eenmaal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"{{orderStatus}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Admin - all products",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin - product by ID",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin - product image",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products/{{productId}}/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "products",
+                "{{productId}}",
+                "image"
+              ]
+            }
           }
         },
         {
           "name": "Delete product",
           "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/products/{{productId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "{{productId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
             },
-            "description": "Verwijdert het product met productId. Geeft HTTP 204 zonder responsebody. Het product is daarna niet meer beschikbaar; een onbekend ID geeft HTTP 404."
+            "description": "Verwijdert het product met productId. Vereist Basic Auth van een admin. Geeft HTTP 204 zonder responsebody. Het product is daarna niet meer beschikbaar; een onbekend ID geeft HTTP 404."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product photos",
+      "description": "Gebruik een bestaand productId. Kies bij Upload product photo een lokaal bestand in het file-veld. JPEG, PNG of WebP, maximaal 5 MiB. Voer deze requests uit voordat je het product verwijdert.",
+      "item": [
+        {
+          "name": "Upload product photo",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}",
+                "image"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get product photo",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}",
+                "image"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ceremonial orders",
+      "description": "Aparte aanvragen voor actieve ceremonial items. Vul ceremonialProductId, ceremonialReason en de klantgegevens in. Geen normale order, voorraadreservering of automatische e-mail.",
+      "item": [
+        {
+          "name": "Create ceremonial request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set(\"ceremonialOrderId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ceremonial-orders/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ceremonial-orders",
+                ""
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{customerName}}\",\n  \"email\": \"{{customerEmail}}\",\n  \"reason\": \"{{ceremonialReason}}\",\n  \"product_id\": {{ceremonialProductId}},\n  \"quantity\": {{ceremonialQuantity}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "All ceremonial requests",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ceremonial-orders/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ceremonial-orders",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ceremonial request by ID",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ceremonial-orders/{{ceremonialOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ceremonial-orders",
+                "{{ceremonialOrderId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update ceremonial request status",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ceremonial-orders/{{ceremonialOrderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ceremonial-orders",
+                "{{ceremonialOrderId}}",
+                "status"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"{{ceremonialStatus}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ceremonial requests by status",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ceremonial-orders/?status={{ceremonialStatus}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ceremonial-orders",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "{{ceremonialStatus}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete ceremonial request",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ceremonial-orders/{{ceremonialOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ceremonial-orders",
+                "{{ceremonialOrderId}}"
+              ]
+            }
           }
         }
       ]

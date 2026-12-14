@@ -1,0 +1,2 @@
+class MailConfiguration(Exception):
+    pass

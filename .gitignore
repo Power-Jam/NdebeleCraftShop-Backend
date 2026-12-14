@@ -224,5 +224,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Database
+/database/*.db*
 ./database.db
 ./database.db-journal

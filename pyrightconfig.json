@@ -1,0 +1,7 @@
+{
+  "include": ["app", "scripts", "tests"],
+  "typeCheckingMode": "strict",
+  "pythonVersion": "3.12",
+  "venvPath": ".",
+  "venv": ".venv"
+}

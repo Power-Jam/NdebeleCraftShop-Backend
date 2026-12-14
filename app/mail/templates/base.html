@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <!--[if !mso]><!-->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!--<![endif]-->
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <style>
+      :root { color-scheme: only light; supported-color-schemes: light; }
+      .email-background { background-color: #faf7ef !important; }
+      .email-card, .email-content { background-color: #fffdf8 !important; color: #20362d !important; }
+      .email-header, .email-footer { background-color: #18352a !important; }
+      .email-header a, .email-header span { color: #faf7ef !important; }
+      .email-footer { color: #e8efdf !important; }
+      @media screen and (max-width: 560px) {
+        .email-outer { padding: 12px 8px !important; }
+        .email-content { padding: 28px 20px !important; }
+        .email-header, .email-footer { padding: 22px 20px !important; }
+        .email-content h1 { font-size: 26px !important; }
+        .item-name { font-size: 14px !important; }
+      }
+    </style>
+  </head>
+  <body class="email-background" bgcolor="#faf7ef" style="margin:0;padding:0;background-color:#faf7ef;font-family:Quicksand,Arial,sans-serif;color:#20362d;color-scheme:only light;-webkit-text-size-adjust:100%;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;mso-hide:all;">{% block preheader %}An update from {{ site_name }}.{% endblock %}</div>
+    <table class="email-background" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#faf7ef" style="width:100%;background-color:#faf7ef;">
+      <tr>
+        <td class="email-outer" align="center" style="padding:32px 12px;">
+          <table class="email-card" role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" bgcolor="#fffdf8" style="width:100%;max-width:600px;background-color:#fffdf8;color:#20362d;border:1px solid #c4cdbe;border-spacing:0;">
+            <tr>
+              <td class="email-header" bgcolor="#18352a" style="padding:24px 32px;background-color:#18352a;border-bottom:4px solid #f4c95d;">
+                {% if site_url %}<a href="{{ site_url }}" style="color:#faf7ef;text-decoration:none;font-size:22px;font-weight:600;">{{ site_name }}</a>{% else %}<span style="color:#faf7ef;font-size:22px;font-weight:600;">{{ site_name }}</span>{% endif %}
+                <p style="margin:6px 0 0;color:#c4cdbe;font-size:12px;line-height:1.5;">Handmade in South Africa</p>
+              </td>
+            </tr>
+            {% if brand_image_url %}
+            <tr><td style="padding:0;"><img src="{{ brand_image_url }}" width="600" alt="Handmade art and crafts from South Africa" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>
+            {% endif %}
+            <tr>
+              <td class="email-content" bgcolor="#fffdf8" style="padding:36px 32px;background-color:#fffdf8;color:#20362d;font-size:15px;font-weight:400;line-height:1.7;word-wrap:break-word;">
+                {% block content %}{% endblock %}
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer" bgcolor="#18352a" style="padding:24px 32px;background-color:#18352a;border-top:4px solid #2f6b45;color:#e8efdf;font-size:13px;line-height:1.7;">
+                <p style="margin:0 0 6px;color:#f4c95d;font-size:15px;font-weight:600;">We're here to help</p>
+                <p style="margin:0 0 12px;color:#e8efdf;">Questions about this message? Contact our team.</p>
+                <p style="margin:0;"><a href="mailto:{{ support_email }}" style="color:#faf7ef;text-decoration:underline;font-weight:600;">{{ support_email }}</a></p>
+                {% if site_url %}<p style="margin:12px 0 0;"><a href="{{ site_url }}" style="color:#c4cdbe;text-decoration:underline;">Visit {{ site_name }}</a></p>{% endif %}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

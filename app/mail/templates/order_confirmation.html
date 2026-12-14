@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order_id }} received | {{ site_name }}{% endblock %}
+{% block preheader %}Order #{{ order_id }} is received. Check your items and delivery details below.{% endblock %}
+{% block content %}
+<p style="margin:0 0 10px;color:#2f6b45;font-size:12px;font-weight:700;letter-spacing:1px;">ORDER RECEIVED</p>
+<h1 style="margin:0 0 18px;color:#18352a;font-size:30px;font-weight:600;line-height:1.25;">We've received your order.</h1>
+<p style="margin:0 0 8px;">Hello {{ customer_name }},</p>
+<p style="margin:0 0 24px;">Thank you for shopping with us. Here is a summary of your order.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f0ebdd" style="margin:0 0 28px;background-color:#f0ebdd;border:1px solid #c4cdbe;border-radius:10px;">
+  <tr><td style="padding:16px 18px 4px;color:#68796d;font-size:12px;">ORDER REFERENCE</td></tr>
+  <tr><td style="padding:0 18px 6px;color:#18352a;font-size:20px;font-weight:700;">#{{ order_id }}</td></tr>
+  <tr><td style="padding:0 18px 16px;color:#68796d;font-size:13px;">Placed {{ order_date }}</td></tr>
+</table>
+<h2 style="margin:0 0 12px;color:#18352a;font-size:19px;font-weight:600;">Your items</h2>
+<table width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;border-collapse:collapse;">
+  <thead><tr>
+    <th scope="col" align="left" style="padding:10px 8px 10px 0;border-bottom:2px solid #c4cdbe;color:#68796d;font-size:12px;font-weight:600;">ITEM</th>
+    <th scope="col" align="center" width="44" style="padding:10px 4px;border-bottom:2px solid #c4cdbe;color:#68796d;font-size:12px;font-weight:600;">QTY</th>
+    <th scope="col" align="right" style="padding:10px 0 10px 8px;border-bottom:2px solid #c4cdbe;color:#68796d;font-size:12px;font-weight:600;">AMOUNT</th>
+  </tr></thead>
+  <tbody>{% for item in order_items %}
+  <tr>
+    <td class="item-name" style="padding:16px 8px 16px 0;border-bottom:1px solid #e8efdf;color:#18352a;font-weight:600;">{{ item.name }}</td>
+    <td align="center" style="padding:16px 4px;border-bottom:1px solid #e8efdf;color:#20362d;">{{ item.quantity }}</td>
+    <td align="right" style="padding:16px 0 16px 8px;border-bottom:1px solid #e8efdf;color:#20362d;">{{ item.line_total }}</td>
+  </tr>
+  {% endfor %}</tbody>
+</table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 10px;border-collapse:collapse;">
+  <tr><td style="padding:16px 0 8px;color:#18352a;font-size:17px;font-weight:700;">Items subtotal</td><td align="right" style="padding:16px 0 8px;color:#18352a;font-size:17px;font-weight:700;">{{ subtotal }}</td></tr>
+  <tr><td style="padding:0 0 12px;color:#68796d;font-size:13px;">Delivery costs</td><td align="right" style="padding:0 0 12px;color:#68796d;font-size:13px;">{{ shipping_total }}</td></tr>
+</table>
+<p style="margin:0 0 28px;color:#68796d;font-size:13px;">The final amount, including delivery, will be confirmed by our team.</p>
+<h2 style="margin:0 0 12px;color:#18352a;font-size:19px;font-weight:600;">Delivery address</h2>
+<p style="margin:0 0 28px;padding:16px 18px;background-color:#f0ebdd;border:1px solid #c4cdbe;border-radius:10px;color:#20362d;">{% for address_line in shipping_address_lines %}{{ address_line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#e8efdf" style="margin:0 0 20px;background-color:#e8efdf;border-left:3px solid #2f6b45;">
+  <tr><td style="padding:18px 20px;"><h2 style="margin:0 0 8px;color:#18352a;font-size:17px;font-weight:600;">What happens next?</h2><p style="margin:0;color:#20362d;">Our team will contact you by email to arrange delivery and payment. If any details above are incorrect, please let us know.</p></td></tr>
+</table>
+<p style="margin:0 0 24px;color:#68796d;font-size:12px;">This confirms receipt of your order, not payment.</p>
+{% if site_url %}<a href="{{ site_url }}" style="display:inline-block;padding:12px 22px;background-color:#f4c95d;border-radius:8px;color:#18352a;text-decoration:none;font-weight:700;">Continue shopping</a>{% endif %}
+{% endblock %}

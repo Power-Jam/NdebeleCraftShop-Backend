@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ request_id }} received | {{ site_name }}{% endblock %}
+{% block preheader %}Your ceremonial request #{{ request_id }} is awaiting review. Our team will contact you by email.{% endblock %}
+{% block content %}
+<p style="margin:0 0 10px;color:#2f6b45;font-size:12px;font-weight:700;letter-spacing:1px;">CEREMONIAL ITEM REQUEST</p>
+<h1 style="margin:0 0 18px;color:#18352a;font-size:30px;font-weight:600;line-height:1.25;">Your request is with our team.</h1>
+<p style="margin:0 0 8px;">Hello {{ customer_name }},</p>
+<p style="margin:0 0 24px;">Thank you for your interest. We have received your request and will contact you by email to discuss it.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f0ebdd" style="margin:0 0 28px;background-color:#f0ebdd;border:1px solid #c4cdbe;border-top:4px solid #f4c95d;border-radius:10px;">
+  <tr><td style="padding:18px 20px 6px;color:#68796d;font-size:12px;">REQUEST #{{ request_id }}</td></tr>
+  <tr><td style="padding:0 20px 10px;color:#18352a;font-size:19px;font-weight:600;">{{ product_name }}</td></tr>
+  <tr><td style="padding:0 20px 12px;color:#20362d;">Quantity {{ quantity }}</td></tr>
+  <tr><td style="padding:0 20px 18px;"><span style="display:inline-block;padding:5px 11px;background-color:#f4c95d;border-radius:6px;color:#18352a;font-size:12px;font-weight:700;">Awaiting review</span></td></tr>
+</table>
+<h2 style="margin:0 0 12px;color:#18352a;font-size:19px;font-weight:600;">Your message</h2>
+<p style="margin:0 0 28px;padding:16px 18px;background-color:#f0ebdd;border:1px solid #c4cdbe;border-radius:10px;color:#20362d;white-space:pre-line;">{{ reason }}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#e8efdf" style="margin:0 0 20px;background-color:#e8efdf;border-left:3px solid #2f6b45;">
+  <tr><td style="padding:18px 20px;"><h2 style="margin:0 0 10px;color:#18352a;font-size:17px;font-weight:600;">What happens next?</h2><p style="margin:0 0 8px;color:#20362d;">1. Our team reviews your request.</p><p style="margin:0;color:#20362d;">2. We email you to discuss availability and the next steps.</p></td></tr>
+</table>
+<p style="margin:0 0 8px;color:#68796d;font-size:12px;">Your request is pending review. This is not a payment confirmation.</p>
+<p style="margin:0;color:#68796d;font-size:12px;">Submitted {{ request_date }}</p>
+{% endblock %}

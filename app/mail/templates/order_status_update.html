@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order_id }}: {{ new_status }} | {{ site_name }}{% endblock %}
+{% block preheader %}Order #{{ order_id }} is now {{ new_status | lower }}.{% endblock %}
+{% block content %}
+<p style="margin:0 0 10px;color:#2f6b45;font-size:12px;font-weight:700;letter-spacing:1px;">ORDER STATUS UPDATE</p>
+<h1 style="margin:0 0 18px;color:#18352a;font-size:30px;font-weight:600;line-height:1.25;">An update on your order.</h1>
+<p style="margin:0 0 8px;">Hello {{ customer_name }},</p>
+<p style="margin:0 0 24px;">The status of order <strong style="color:#18352a;">#{{ order_id }}</strong> has changed.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f0ebdd" style="margin:0 0 28px;background-color:#f0ebdd;border:1px solid #c4cdbe;border-radius:10px;">
+  <tr><td style="padding:20px 20px 10px;color:#68796d;font-size:12px;font-weight:600;letter-spacing:1px;">CURRENT STATUS</td></tr>
+  <tr><td style="padding:0 20px 14px;"><span style="display:inline-block;padding:8px 16px;background-color:#2f6b45;border-radius:6px;color:#faf7ef;font-size:20px;font-weight:700;">{{ new_status }}</span></td></tr>
+  <tr><td style="padding:0 20px 20px;color:#68796d;font-size:13px;">Previous status: {{ previous_status }}</td></tr>
+</table>
+<h2 style="margin:0 0 10px;color:#18352a;font-size:19px;font-weight:600;">What this means</h2>
+<p style="margin:0 0 26px;">{{ status_message }}</p>
+{% if order_url %}<p style="margin:0 0 26px;"><a href="{{ order_url }}" style="display:inline-block;padding:12px 22px;background-color:#f4c95d;border-radius:8px;color:#18352a;text-decoration:none;font-weight:700;">View your order</a></p>{% endif %}
+<p style="margin:0;padding-top:18px;border-top:1px solid #c4cdbe;color:#68796d;font-size:13px;">Order #{{ order_id }} &middot; Placed {{ order_date }}</p>
+{% endblock %}
