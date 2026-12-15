@@ -1,98 +1,95 @@
-# Backenddocumentatie
+# Backend documentation
 
-NdebeleCraftShop-Backend is de centrale backend voor drie toepassingen:
+NdebeleCraftShop-Backend is the central backend for three applications:
 
-| Toepassing | Doel | API-gebruik |
+| Application | Purpose | API usage |
 | --- | --- | --- |
-| Webshopwebsite | Klanten bekijken producten, plaatsen orders en dienen ceremonial aanvragen in. | Publieke product-, categorie-, order- en aanvraagendpoints. |
-| Inventorywebsite | Admins beheren producten, voorraad, foto's, zichtbaarheid, orders en aanvragen. | Beveiligde endpoints met HTTP Basic Auth. |
-| Standalone IoT-apparaat met ESP32 | Het apparaat combineert webshop- en inventoryfuncties in een eigen interface. | Dezelfde publieke en beveiligde HTTP-endpoints, afhankelijk van de functie. |
+| Webshop website | Customers browse products, place orders and submit ceremonial requests. | Public product, category, order and request endpoints. |
+| Inventory management website | Admins manage products, stock, photos, visibility, orders and requests. | Protected endpoints using HTTP Basic Auth. |
+| Standalone ESP32 IoT device | The device combines webshop and inventory functions in its own interface. | The same public and protected HTTP endpoints, depending on the function. |
 
-De backend bewaart de gedeelde gegevens in één SQLite-database. Een wijziging via
-de inventorywebsite is daardoor bij een volgende API-request ook beschikbaar voor
-de webshop en het ESP32-apparaat. Die clients beheren geen eigen centrale database.
+The backend stores shared data in one SQLite database. Changes made through the
+inventory website are therefore available to the webshop and ESP32 on their next
+API request. These clients do not manage their own central database.
 
-Standalone betekent hier dat het ESP32-apparaat zelfstandig met de backend kan
-communiceren, zonder dat een van de websites geopend is. De apparaatinterface en
-firmware horen bij de ESP32-toepassing. Deze repository levert de backend; er is
-momenteel geen aparte ESP32-route, MQTT-koppeling, realtime push of offline
-synchronisatie geïmplementeerd. Voor actuele gedeelde gegevens en het opslaan van
-orders is een netwerkverbinding met de backend nodig.
+Standalone means the ESP32 can communicate with the backend without either
+website being open. Its interface and firmware belong to the ESP32 application.
+This repository provides the backend; there is currently no separate ESP32 route,
+MQTT integration, realtime push or offline synchronisation. Accessing current
+shared data and saving orders requires a network connection to the backend.
 
-## Documentatie en API-tools
+## Documentation and API tools
 
-- [Alle endpoints en requestvoorbeelden](endpoints.md)
-- [Installeren, Docker, database, mail en tests](../README.md)
-- [Postman-collectie](../postman/NdebeleCraftShop.postman_collection.json)
-- ReDoc op de draaiende backend: `/api/redoc`
-- OpenAPI-schema op de draaiende backend: `/api/openapi.json`
+- [All endpoints and request examples](endpoints.md)
+- [Installation, Docker, database, email and tests](../README.md)
+- [Postman collection](../postman/NdebeleCraftShop.postman_collection.json)
+- ReDoc on the running backend: `/api/redoc`
+- OpenAPI schema on the running backend: `/api/openapi.json`
 
-## Opbouw van de backend
+## Backend structure
 
-De backend gebruikt FastAPI en een layered architecture:
+The backend uses FastAPI and a layered architecture:
 
-| Map | Verantwoordelijkheid |
+| Directory | Responsibility |
 | --- | --- |
-| `app/controller/` | HTTP-routes, request- en responsetypes, statuscodes en toegang. |
-| `app/service/` | Applicatielogica en omzetting naar response-DTO's. |
-| `app/repository/` | Gegevens ophalen en opslaan, inclusief transacties. |
-| `app/domain/` | Domeinmodellen en enums in `enum/`. |
-| `app/dto/` | Request- en responsemodellen met Pydantic-validatie. |
-| `app/database/` | SQLite-verbindingen en schema-initialisatie. |
-| `app/mail/` | SMTP-verzending en HTML-templates met Jinja2. |
-| `app/static/` | Favicon en de productplaceholder. |
-| `app/dependencies.py` | Koppeling van controllers, services, repositories en authenticatie. |
-| `app/main.py` | FastAPI-app, `/api`-prefix, middleware en foutafhandeling. |
+| `app/controller/` | HTTP routes, request and response types, status codes and access control. |
+| `app/service/` | Application logic and conversion to response DTOs. |
+| `app/repository/` | Retrieving and saving data, including transactions. |
+| `app/domain/` | Domain models and enums in `enum/`. |
+| `app/dto/` | Request and response models with Pydantic validation. |
+| `app/database/` | SQLite connections and schema initialisation. |
+| `app/mail/` | SMTP delivery and HTML templates using Jinja2. |
+| `app/static/` | Favicon and product image placeholder. |
+| `app/dependencies.py` | Wiring controllers, services, repositories and authentication. |
+| `app/main.py` | FastAPI application, `/api` prefix, middleware and error handling. |
 
-Controllers gebruiken services; services gebruiken repositories; repositories
-werken met SQLite. De API gebruikt DTO's voor JSON-requests en -responses.
-Productfoto's zijn binaire HTTP-responses.
+Controllers use services; services use repositories; repositories work with
+SQLite. The API uses DTOs for JSON requests and responses. Product photos are
+returned as binary HTTP responses.
 
-## Gedeelde gegevens en gedrag
+## Shared data and behaviour
 
-- Producten bevatten onder andere verkoopprijs, kostprijs, voorraad, categorie,
-  maker, beschrijving, foto en de booleans `isActive`, `isMadeToOrder` en
-  `isCeremonialItem`.
-- Publieke productroutes tonen alleen actieve, niet-verwijderde producten.
-  De adminroutes tonen ook inactieve producten.
-- Gewone orders bevatten klantgegevens, een Zuid-Afrikaans afleveradres en
-  opgeslagen productnamen en prijzen. Voorraad wordt bij bestellen afgeboekt.
-- Made-to-order-producten hebben voorraad `0` en worden zonder voorraadcontrole
-  besteld. `stock` blijft verplicht in het productrequest.
-- Ceremonial items gebruiken afzonderlijke aanvragen met een motivatie.
-  Die aanvragen staan los van gewone orders en verminderen geen voorraad.
-- Productfoto's staan als BLOB in dezelfde database. Zonder foto gebruikt de
-  backend automatisch een SVG-placeholder zonder tekst.
+- Products include selling price, unit cost, stock, category, maker, description,
+  photo and the booleans `isActive`, `isMadeToOrder` and `isCeremonialItem`.
+- Public product routes only show active, non-deleted products. Admin routes also
+  include inactive products.
+- Regular orders contain customer details, a South African delivery address and
+  saved product names and prices. Stock is deducted when an order is placed.
+- Made-to-order products have stock `0` and are ordered without stock checks.
+  `stock` remains required in product requests.
+- Ceremonial items use separate requests with a reason. These are independent of
+  regular orders and do not reduce stock.
+- Product photos are stored as BLOBs in the same database. Without a photo, the
+  backend automatically uses an SVG placeholder without text.
 
-Het voorraadbeheer gebruikt momenteel het volledige productrequest via `PUT`.
-Er is geen afzonderlijk endpoint om alleen een voorraadmutatie door te geven.
-Een client moet bij aanpassen alle verplichte productvelden meesturen.
+Inventory updates currently use the full product request through `PUT`. There is
+no separate endpoint for stock adjustments only. Clients must include all required
+product fields when updating a product.
 
-## Verbinden vanuit de clients
+## Connecting clients
 
-Lokaal is de basis-URL `http://127.0.0.1:8000`; alle zakelijke routes beginnen
-met `/api`. Een ESP32 of andere computer gebruikt het bereikbare IP-adres of
-domein van de backend. `127.0.0.1` verwijst op het ESP32-apparaat naar het apparaat
-zelf, niet naar de backendcomputer.
+The local base URL is `http://127.0.0.1:8000`; all application routes start with
+`/api`. An ESP32 or another computer must use the backend's reachable IP address
+or domain. On the ESP32, `127.0.0.1` refers to the device itself, not the computer
+hosting the backend.
 
-De lokale ontwikkelserver start met `python -m scripts.run_server` en luistert
-op alle netwerkinterfaces. Docker bindt standaard alleen op de host aan
-`127.0.0.1:8000`. Zie de hoofd-README voor netwerktoegang en productie met HTTPS.
+Start the local development server with `python -m scripts.run_server`; it listens
+on all network interfaces. Docker binds to `127.0.0.1:8000` on the host by default.
+See the main README for network access and production setup with HTTPS.
 
-Adminrequests gebruiken HTTP Basic Auth met het e-mailadres en wachtwoord van
-een adminaccount. `/api/login` controleert die credentials en geeft het
-adminprofiel terug; het maakt geen sessie, cookie of token. Stuur de credentials
-opnieuw mee bij iedere beveiligde request. Publieke webshoprequests hebben geen
-admincredentials nodig. Gebruik HTTPS in productie.
+Admin requests use HTTP Basic Auth with an admin account's email address and
+password. `/api/login` checks these credentials and returns the admin profile;
+it does not create a session, cookie or token. Send credentials again with each
+protected request. Public webshop requests do not need admin credentials.
+Use HTTPS in production.
 
-Browserclients mogen cross-origin requests sturen. De backend gebruikt geen
-cookiecredentials (`allow_credentials=False`); stuur voor adminacties expliciet
-de `Authorization`-header. CORS geldt voor browsers, niet voor de HTTP-client op
-een ESP32.
+Browser clients may send cross-origin requests. The backend does not use cookie
+credentials (`allow_credentials=False`); explicitly send the `Authorization`
+header for admin actions. CORS applies to browsers, not to the ESP32's HTTP client.
 
-## Uitvoeren en controleren
+## Running and checking
 
-Voer opdrachten uit vanuit de projectmap:
+Run commands from the project directory:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -100,29 +97,28 @@ python -m scripts.create_admin
 python -m scripts.run_server
 ```
 
-Of start Docker met een lokale `.env` op basis van `.env.example`:
+Alternatively, start Docker with a local `.env` based on `.env.example`:
 
 ```powershell
 docker compose up -d --build
 ```
 
-De database staat lokaal in `database/database.db` en in Docker op het permanente
-volume onder `/app/database/database.db`. Een nieuw Docker-volume begint leeg;
-de lokale database wordt niet automatisch meegenomen.
+The database is stored locally at `database/database.db` and in Docker on the
+persistent volume at `/app/database/database.db`. A new Docker volume starts
+empty; the local database is not copied automatically.
 
-Tests draaien met tijdelijke testdatabases en gesimuleerde mailverzending:
+Tests use temporary databases and simulated email delivery:
 
 ```powershell
 python -m scripts.run_tests
 ```
 
-## Automatische e-mail
+## Automatic email
 
-Een nieuwe order, een nieuwe ceremonial aanvraag en een gewijzigde gewone
-orderstatus starten een achtergrondmail. De templates staan in
-`app/mail/templates/`. SMTP-instellingen staan in de lokale `.env`.
+A new regular order, a new ceremonial request and a changed regular order status
+trigger background emails. Templates are stored in `app/mail/templates/`.
+SMTP settings belong in the local `.env`.
 
-Ceremonial statuswijzigingen sturen geen automatische mail; verder overleg
-verloopt handmatig. Als mailverzending mislukt, blijft de opgeslagen order of
-statuswijziging bestaan. Er is momenteel geen permanente mailqueue of
-automatische retry.
+Ceremonial status changes do not send automatic emails; further communication is
+manual. If email delivery fails, the saved order or status change is preserved.
+There is currently no persistent email queue or automatic retry.

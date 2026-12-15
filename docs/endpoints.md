@@ -1,56 +1,56 @@
-# API-endpoints
+# API endpoints
 
-[Terug naar het documentatieoverzicht](README.md)
+[Back to the documentation overview](README.md)
 
-Basis-URL lokaal: `http://127.0.0.1:8000`. Onderstaande paden bevatten al `/api`.
-Gebruik de trailing slash waar die vermeld staat om redirects te vermijden.
-Requests en responses gebruiken JSON, behalve de foto- en documentatieroutes.
-Stuur voor JSON-requests `Content-Type: application/json` mee.
+Local base URL: `http://127.0.0.1:8000`. The paths below already include `/api`.
+Keep the trailing slash where shown to avoid redirects. Requests and responses
+use JSON, except for image and documentation routes. Send
+`Content-Type: application/json` with JSON requests.
 
-`{product_id}` en `{order_id}` zijn database-ID's. Dezelfde endpoints worden
-gebruikt door de webshop, inventorywebsite en het ESP32-apparaat.
+`{product_id}` and `{order_id}` are database IDs. The webshop, inventory website
+and ESP32 device all use these same endpoints.
 
-## Authenticatie
+## Authentication
 
-**Publiek** betekent dat geen login vereist is. **Admin** vereist HTTP Basic Auth:
+**Public** means no login is required. **Admin** requires HTTP Basic Auth:
 
 ```http
-Authorization: Basic <base64(email:wachtwoord)>
+Authorization: Basic <base64(email:password)>
 ```
 
-Base64 is geen versleuteling; gebruik HTTPS in productie. Configureer in Postman
-het type **Basic Auth**, met je admin-e-mailadres als username. Er zijn geen
-sessiecookies of bearer tokens. `/api/login` is een credentialcheck, geen
-aanmaak van een sessie. Een adminaccount maak je via `python -m scripts.create_admin`.
+Base64 is not encryption; use HTTPS in production. In Postman, select **Basic Auth**
+and use your admin email address as the username. There are no session cookies or
+bearer tokens. `/api/login` checks credentials; it does not create a session.
+Create an admin account with `python -m scripts.create_admin`.
 
-| Methode | Endpoint | Toegang | Succes | Response |
+| Method | Endpoint | Access | Success | Response |
 | --- | --- | --- | --- | --- |
 | GET | `/api/login` | Admin | 200 | `UserResponse`: `id`, `name`, `email`. |
 
-## Producten
+## Products
 
-| Methode | Endpoint | Toegang | Succes | Gedrag / response |
+| Method | Endpoint | Access | Success | Behaviour / response |
 | --- | --- | --- | --- | --- |
-| GET | `/api/products/` | Publiek | 200 | Lijst `ProductResponse`; alleen actieve producten. |
-| GET | `/api/products/categories` | Publiek | 200 | Alfabetische lijst met unieke categorieën van actieve producten. |
-| GET | `/api/products/category/{category}` | Publiek | 200 | Lijst actieve producten met die categorie; hoofdletterongevoelig. |
-| GET | `/api/products/search?q=zoekterm` | Publiek | 200 | Lijst actieve producten met de zoekterm in de naam; hoofdletterongevoelig. |
-| GET | `/api/products/{product_id}` | Publiek | 200 | Eén actief product als `ProductResponse`. |
-| POST | `/api/products/` | Admin | 201 | Product aanmaken; geeft `ProductResponse`. |
-| PUT | `/api/products/{product_id}` | Admin | 200 | Productvelden vervangen; geeft `ProductResponse`. |
-| DELETE | `/api/products/{product_id}` | Admin | 204 | Product logisch verwijderen; geen response-body. |
-| GET | `/api/admin/products/` | Admin | 200 | Lijst actieve én inactieve producten als `ProductResponse`. |
-| GET | `/api/admin/products/{product_id}` | Admin | 200 | Eén actief of inactief product als `ProductResponse`. |
+| GET | `/api/products/` | Public | 200 | List of `ProductResponse`; active products only. |
+| GET | `/api/products/categories` | Public | 200 | Sorted list of unique categories from active products. |
+| GET | `/api/products/category/{category}` | Public | 200 | Active products in that category; case-insensitive. |
+| GET | `/api/products/search?q=searchterm` | Public | 200 | Active products whose names contain the search term; case-insensitive. |
+| GET | `/api/products/{product_id}` | Public | 200 | One active product as `ProductResponse`. |
+| POST | `/api/products/` | Admin | 201 | Create a product; returns `ProductResponse`. |
+| PUT | `/api/products/{product_id}` | Admin | 200 | Replace product fields; returns `ProductResponse`. |
+| DELETE | `/api/products/{product_id}` | Admin | 204 | Soft-delete the product; no response body. |
+| GET | `/api/admin/products/` | Admin | 200 | Active and inactive products as `ProductResponse`. |
+| GET | `/api/admin/products/{product_id}` | Admin | 200 | One active or inactive product as `ProductResponse`. |
 
-Verwijderde producten komen niet meer terug in publieke of admin-productroutes.
-Verwijderen bewaart bestaande orderhistoriek. Publiek ophalen van een inactief
-product geeft `404`. Lijsten zonder resultaten geven `[]`.
+Deleted products are excluded from public and admin product routes. Deletion
+preserves existing order history. Publicly retrieving an inactive product returns
+`404`. Lists without results return `[]`.
 
-`q` is verplicht en moet minstens één niet-witruimteteken bevatten. Zoeken gebruikt
-alleen de productnaam. URL-encode categorieën en zoektermen; bijvoorbeeld
+`q` is required and must contain at least one non-whitespace character. Search
+only uses the product name. URL-encode categories and search terms, for example
 `/api/products/category/Traditional%20Dress`.
 
-### ProductRequest: POST en PUT
+### ProductRequest: POST and PUT
 
 ```json
 {
@@ -68,20 +68,19 @@ alleen de productnaam. URL-encode categorieën en zoektermen; bijvoorbeeld
 }
 ```
 
-Alle getoonde velden zijn verplicht behalve `isMadeToOrder` (standaard `false`)
-en `isActive` (standaard `true`). Tekstvelden moeten niet-leeg zijn. Prijzen zijn
-niet-negatieve decimale bedragen; `stock` en `reorderThreshold` zijn gehele
-getallen van `0` tot en met `2^63 - 1`. Booleans zijn JSON `true` of `false`.
-Onbekende velden worden afgewezen.
+All fields shown are required except `isMadeToOrder` (defaults to `false`) and
+`isActive` (defaults to `true`). Text fields must be non-empty. Prices are
+non-negative decimal amounts; `stock` and `reorderThreshold` are integers from
+`0` through `2^63 - 1`. Booleans must be JSON `true` or `false`.
+Unknown fields are rejected.
 
-`PUT` is geen gedeeltelijke update: stuur alle verplichte velden en de gewenste
-booleans mee. Weglaten van de optionele booleans gebruikt hun standaardwaarden.
-Een foto blijft bij een gewone productupdate behouden.
+`PUT` is not a partial update: send all required fields and the intended boolean
+values. Omitting optional booleans applies their default values. Regular product
+updates preserve the photo.
 
-Bij `isMadeToOrder: true` blijft `stock` verplicht, maar de waarde wordt genegeerd
-en als `0` opgeslagen. Er wordt voor dit product geen voorraad gecontroleerd,
-afgeboekt of teruggezet bij orders. Bij `isActive: false` is het product niet
-publiek zichtbaar of bestelbaar.
+With `isMadeToOrder: true`, `stock` remains required, but its value is ignored and
+stored as `0`. Orders do not check, deduct or restore stock for these products.
+With `isActive: false`, the product is not publicly visible or available to order.
 
 ### ProductResponse
 
@@ -103,41 +102,41 @@ publiek zichtbaar of bestelbaar.
 }
 ```
 
-Decimale bedragen worden als JSON-strings teruggegeven. `unitCost` staat momenteel
-ook in publieke productresponses. `image` is een relatief pad vanaf de
-backendhost, geen BLOB in de JSON. Bij inactieve producten verwijst dit naar
-`/api/admin/products/{product_id}/image` en is authenticatie nodig.
+Decimal amounts are returned as JSON strings. `unitCost` is currently included
+in public product responses. `image` is a path relative to the backend host,
+not a BLOB in JSON. Inactive products use
+`/api/admin/products/{product_id}/image`, which requires authentication.
 
-## Productfoto's
+## Product photos
 
-| Methode | Endpoint | Toegang | Succes | Gedrag / response |
+| Method | Endpoint | Access | Success | Behaviour / response |
 | --- | --- | --- | --- | --- |
-| PUT | `/api/products/{product_id}/image` | Admin | 200 | Foto uploaden of vervangen; geeft `ProductResponse`. |
-| GET | `/api/products/{product_id}/image` | Publiek | 200 | Foto of placeholder van een actief product. |
-| GET | `/api/admin/products/{product_id}/image` | Admin | 200 | Foto of placeholder van een actief of inactief product. |
+| PUT | `/api/products/{product_id}/image` | Admin | 200 | Upload or replace a photo; returns `ProductResponse`. |
+| GET | `/api/products/{product_id}/image` | Public | 200 | Photo or placeholder for an active product. |
+| GET | `/api/admin/products/{product_id}/image` | Admin | 200 | Photo or placeholder for an active or inactive product. |
 
-Upload met `multipart/form-data` en een bestandsveld genaamd **`file`**. Laat de
-HTTP-client de multipart-boundary in de `Content-Type`-header bepalen. JPEG, PNG
-en WebP zijn toegestaan, tot 5 MiB en maximaal 20 miljoen pixels.
+Upload using `multipart/form-data` with a file field named **`file`**. Let the
+HTTP client set the multipart boundary in the `Content-Type` header. JPEG, PNG
+and WebP are supported, up to 5 MiB and 20 million pixels.
 
-De backend slaat de foto als BLOB op in SQLite en geeft bij GET de binaire
-inhoud met het passende image-contenttype. Zonder foto volgt een SVG-placeholder
-zonder tekst (`image/svg+xml`). Er is geen afzonderlijk endpoint om alleen een
-foto te verwijderen. Een ongeldig bestand geeft `400`, een te groot bestand
-`413`, en een onbekend of verwijderd product `404`.
+The backend stores the photo as a BLOB in SQLite. GET returns binary content with
+the appropriate image content type. Products without photos return an SVG
+placeholder without text (`image/svg+xml`). There is no separate endpoint to
+remove only a photo. Invalid images return `400`, oversized images return `413`,
+and unknown or deleted products return `404`.
 
-## Gewone orders
+## Regular orders
 
-| Methode | Endpoint | Toegang | Succes | Gedrag / response |
+| Method | Endpoint | Access | Success | Behaviour / response |
 | --- | --- | --- | --- | --- |
-| POST | `/api/orders/` | Publiek | 201 | Order aanmaken; geeft `OrderResponse`. |
-| GET | `/api/orders/` | Admin | 200 | Lijst `OrderResponse`; optionele queryparameter `status`. |
-| GET | `/api/orders/{order_id}` | Admin | 200 | Eén `OrderResponse`. |
-| PATCH | `/api/orders/{order_id}/status` | Admin | 200 | Status wijzigen; geeft de bijgewerkte `OrderResponse`. |
+| POST | `/api/orders/` | Public | 201 | Create an order; returns `OrderResponse`. |
+| GET | `/api/orders/` | Admin | 200 | List of `OrderResponse`; optional `status` query parameter. |
+| GET | `/api/orders/{order_id}` | Admin | 200 | One `OrderResponse`. |
+| PATCH | `/api/orders/{order_id}/status` | Admin | 200 | Update the status; returns the updated `OrderResponse`. |
 
-Voorbeeldfilter: `/api/orders/?status=pending`. Zonder filter krijg je alle
-statussen. Gewone orders worden niet automatisch verwijderd na afronding en
-hebben geen DELETE-endpoint.
+Example filter: `/api/orders/?status=pending`. Without a filter, all statuses are
+included. Regular orders are not automatically deleted after completion and have
+no DELETE endpoint.
 
 ### OrderCreateRequest
 
@@ -156,21 +155,20 @@ hebben geen DELETE-endpoint.
 }
 ```
 
-`address_line2` en `suburb` zijn optioneel met standaard `""`. `country` is
-optioneel met standaard `"ZA"` en accepteert alleen die waarde. De overige
-velden zijn verplicht. `products` bevat minstens één regel; `product_id` en
-`quantity` zijn positieve gehele getallen tot en met `2^63 - 1`. Dubbele
-productregels worden samengevoegd; ook het gezamenlijke aantal moet binnen die
-grens blijven. Naam: maximaal 200 tekens; e-mail: maximaal 254;
-adresregels: maximaal 200; suburb en stad: maximaal 100.
+`address_line2` and `suburb` are optional and default to `""`. `country` is optional,
+defaults to `"ZA"` and only accepts that value. All other fields are required.
+`products` must contain at least one line; `product_id` and `quantity` must be
+positive integers no greater than `2^63 - 1`. Duplicate product lines are merged;
+the combined quantity must also remain within this limit. Name: up to 200
+characters; email: 254; address lines: 200 each; suburb and city: 100 each.
 
-`postal_code` is een string met precies vier cijfers. Provincies zijn:
+`postal_code` is a string of exactly four digits. Accepted provinces are:
 `Eastern Cape`, `Free State`, `Gauteng`, `KwaZulu-Natal`, `Limpopo`, `Mpumalanga`,
-`Northern Cape`, `North West` en `Western Cape`.
+`Northern Cape`, `North West` and `Western Cape`.
 
-Stuur alleen product-ID's en aantallen mee. De backend bepaalt productnamen,
-prijzen, status en aanmaaktijd. Ceremonial items vereisen de aparte aanvraagroute.
-Een order en het afboeken van voorraad worden in dezelfde transactie opgeslagen.
+Only send product IDs and quantities for order lines. The backend determines
+product names, prices, status and creation time. Ceremonial items require the
+separate request route. The order and stock deductions are saved in one transaction.
 
 ### OrderResponse
 
@@ -194,9 +192,9 @@ Een order en het afboeken van voorraad worden in dezelfde transactie opgeslagen.
 }
 ```
 
-Namen en prijzen in orderregels zijn snapshots. Nieuwe orders krijgen een
-UTC-aanmaaktijd; bij oudere orders kan `created_at` `null` zijn. Er is geen
-veld voor totaalprijs, betaling of verzendkosten in deze response.
+Names and prices in order lines are snapshots. New orders receive a UTC creation
+time; older orders may have `created_at: null`. This response has no total price,
+payment or shipping cost fields.
 
 ### OrderStatusUpdateRequest
 
@@ -204,31 +202,31 @@ veld voor totaalprijs, betaling of verzendkosten in deze response.
 {"status": "completed"}
 ```
 
-| Huidige status | Toegestane nieuwe status |
+| Current status | Allowed new status |
 | --- | --- |
 | `pending` | `completed`, `cancelled` |
 | `completed` | `returned` |
-| `cancelled` | Geen andere status. |
-| `returned` | Geen andere status. |
+| `cancelled` | No different status. |
+| `returned` | No different status. |
 
-Dezelfde status herhalen is toegestaan en veroorzaakt geen nieuwe voorraadmutatie
-of statusmail. Annuleren of retourneren zet eerder afgeboekte voorraad eenmaal
-terug voor voorraadproducten. Een ongeldige overgang geeft `409`.
+Repeating the same status is allowed and does not cause another stock change or
+status email. Cancellation and returns restore previously deducted stock once
+for stocked products. Invalid transitions return `409`.
 
-## Ceremonial aanvragen
+## Ceremonial requests
 
-Dit zijn afzonderlijke aanvragen voor ceremonial items, geen gewone orders.
+These are separate requests for ceremonial items, independent of regular orders.
 
-| Methode | Endpoint | Toegang | Succes | Gedrag / response |
+| Method | Endpoint | Access | Success | Behaviour / response |
 | --- | --- | --- | --- | --- |
-| POST | `/api/ceremonial-orders/` | Publiek | 201 | Aanvraag aanmaken; geeft `CeremonialOrderResponse`. |
-| GET | `/api/ceremonial-orders/` | Admin | 200 | Lijst `CeremonialOrderResponse`, nieuwste eerst; optioneel `status`. |
-| GET | `/api/ceremonial-orders/{order_id}` | Admin | 200 | Eén `CeremonialOrderResponse`. |
-| PATCH | `/api/ceremonial-orders/{order_id}/status` | Admin | 200 | Status wijzigen; geeft `CeremonialOrderResponse`. |
-| DELETE | `/api/ceremonial-orders/{order_id}` | Admin | 204 | Aanvraag definitief verwijderen; geen response-body. |
+| POST | `/api/ceremonial-orders/` | Public | 201 | Create a request; returns `CeremonialOrderResponse`. |
+| GET | `/api/ceremonial-orders/` | Admin | 200 | List of `CeremonialOrderResponse`, newest first; optional `status` filter. |
+| GET | `/api/ceremonial-orders/{order_id}` | Admin | 200 | One `CeremonialOrderResponse`. |
+| PATCH | `/api/ceremonial-orders/{order_id}/status` | Admin | 200 | Update the status; returns `CeremonialOrderResponse`. |
+| DELETE | `/api/ceremonial-orders/{order_id}` | Admin | 204 | Permanently delete the request; no response body. |
 
-Voorbeeldfilter: `/api/ceremonial-orders/?status=pending`. Zonder filter worden
-ook gesloten aanvragen getoond.
+Example filter: `/api/ceremonial-orders/?status=pending`. Without a filter, closed
+requests are also included.
 
 ### CeremonialOrderCreateRequest
 
@@ -242,10 +240,10 @@ ook gesloten aanvragen getoond.
 }
 ```
 
-Alle velden zijn verplicht. Naam en reden moeten niet-leeg zijn; naam heeft
-maximaal 200 tekens, e-mail 254 en reden 4000. `product_id` en `quantity` zijn
-positieve gehele getallen tot en met `2^63 - 1`. Het product moet actief,
-niet-verwijderd en ceremonial zijn. Stuur geen adres of prijs mee.
+All fields are required. Name and reason must be non-empty; name allows up to
+200 characters, email 254 and reason 4000. `product_id` and `quantity` must be
+positive integers no greater than `2^63 - 1`. The product must be active,
+non-deleted and ceremonial. Do not send an address or price.
 
 ### CeremonialOrderResponse
 
@@ -263,9 +261,9 @@ niet-verwijderd en ceremonial zijn. Stuur geen adres of prijs mee.
 }
 ```
 
-Productnaam en UTC-aanmaaktijd worden door de backend vastgelegd. Aanvragen
-reserveren of verminderen geen voorraad en verschijnen niet in `/api/orders/`.
-Verwijderen van een aanvraag verwijdert geen product en wijzigt geen voorraad.
+The backend records the product name and UTC creation time. Requests do not
+reserve or deduct stock and do not appear in `/api/orders/`. Deleting a request
+does not delete the product or change stock.
 
 ### CeremonialOrderStatusUpdateRequest
 
@@ -273,52 +271,51 @@ Verwijderen van een aanvraag verwijdert geen product en wijzigt geen voorraad.
 {"status": "contacted"}
 ```
 
-Mogelijke statussen: `pending` (nog behandelen), `contacted` (contact opgenomen)
-en `closed` (afgehandeld). Heropenen naar `pending` is toegestaan. Statuswijzigingen
-veranderen geen voorraad en sturen geen automatische mail. `closed` bevestigt
-geen aankoop; gesloten aanvragen worden niet automatisch verwijderd.
+Available statuses are `pending` (awaiting review), `contacted` (contact made)
+and `closed` (handled). Reopening a request as `pending` is allowed. Status
+changes do not affect stock or send automatic emails. `closed` does not confirm
+a purchase; closed requests are not automatically deleted.
 
-## Overige routes
+## Other routes
 
-| Methode | Endpoint | Toegang | Succes | Response |
+| Method | Endpoint | Access | Success | Response |
 | --- | --- | --- | --- | --- |
-| GET | `/api/openapi.json` | Publiek | 200 | OpenAPI-schema met alle API-modellen. |
-| GET | `/api/redoc` | Publiek | 200 | HTML-documentatie met ReDoc. |
-| GET | `/api/favicon.svg` | Publiek | 200 | SVG-favicon van de backend. |
-| GET | `/favicon.ico` | Publiek | 307 | Redirect naar `/api/favicon.svg`. |
+| GET | `/api/openapi.json` | Public | 200 | OpenAPI schema containing the API models. |
+| GET | `/api/redoc` | Public | 200 | HTML documentation using ReDoc. |
+| GET | `/api/favicon.svg` | Public | 200 | Backend SVG favicon. |
+| GET | `/favicon.ico` | Public | 307 | Redirect to `/api/favicon.svg`. |
 
-Swagger UI is uitgeschakeld. CORS-middleware verwerkt daarnaast browserpreflights
-(`OPTIONS`); dat zijn geen aparte applicatie-endpoints.
+Swagger UI is disabled. CORS middleware also handles browser preflight requests
+(`OPTIONS`); these are not separate application endpoints.
 
-## Statuscodes en fouten
+## Status codes and errors
 
-| Code | Betekenis |
+| Code | Meaning |
 | --- | --- |
-| 200 | Succesvol opgehaald of aangepast. |
-| 201 | Product, order of aanvraag aangemaakt. |
-| 204 | Succesvol verwijderd; geen response-body. |
-| 400 | Ongeldige productafbeelding. |
-| 401 | Ontbrekende of ongeldige admincredentials. |
-| 404 | Record bestaat niet, is verwijderd of is niet publiek beschikbaar. |
-| 409 | Onvoldoende voorraad, ongeldige orderstatusovergang of verkeerde bestelroute voor het producttype. |
-| 413 | Productafbeelding overschrijdt de grootte- of pixellimiet. |
-| 422 | Requestvalidatie mislukt, bijvoorbeeld een ontbrekend veld of ongeldige status. |
-| 503 | Opslag tijdelijk niet beschikbaar. |
+| 200 | Successfully retrieved or updated. |
+| 201 | Product, order or request created. |
+| 204 | Successfully deleted; no response body. |
+| 400 | Invalid product image. |
+| 401 | Missing or invalid admin credentials. |
+| 404 | Record does not exist, was deleted or is not publicly available. |
+| 409 | Insufficient stock, invalid order status transition or the wrong ordering route for the product type. |
+| 413 | Product image exceeds the file size or pixel limit. |
+| 422 | Request validation failed, such as a missing field or invalid status. |
+| 503 | Storage temporarily unavailable. |
 
-Applicatiefouten gebruiken een JSON-body zoals:
+Application errors use a JSON body such as:
 
 ```json
-{"detail": "Foutmelding"}
+{"detail": "Error message"}
 ```
 
-Validatiefouten (`422`) gebruiken een `detail`-lijst met veldinformatie.
-Een zoekactie of lijst zonder resultaten geeft `200` met `[]`, geen `404`.
-Parse een `204`-response niet als JSON.
+Validation errors (`422`) use a `detail` list with field information.
+A search or list without results returns `200` with `[]`, not `404`.
+Do not parse a `204` response as JSON.
 
-## Mail bij API-acties
+## Email triggered by API actions
 
-Een nieuwe gewone order, een nieuwe ceremonial aanvraag en een echte wijziging
-van een gewone orderstatus starten een achtergrondmail na het opslaan.
-De succesvolle HTTP-response bevestigt het opslaan; mailbezorging wordt daarmee
-niet gegarandeerd. Verdere communicatie over ceremonial aanvragen verloopt
-handmatig via e-mail.
+A new regular order, a new ceremonial request and an actual regular order status
+change trigger background emails after saving. A successful HTTP response confirms
+that the data was saved; it does not guarantee email delivery. Further communication
+about ceremonial requests is handled manually by email.

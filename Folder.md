@@ -1,3 +1,7 @@
+# Directory structure
+
+Overview of the main backend directories.
+
 ```
 └── 📁NdebeleCraftShop-Backend
     └── 📁app

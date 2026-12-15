@@ -1,3 +1,7 @@
+# Project structure and files
+
+Overview of the backend directories and files.
+
 ```
 └── 📁NdebeleCraftShop-Backend
     └── 📁app
